@@ -144,7 +144,7 @@ public interface IWorld
 {
     public bool Init(bool[,] init_matrix, int[,] init_cell_frame, int[,] init_cell_start_frame, int world_frame);
 
-    public IEnumerable<(TimeSpan time, ILife[,] matrix)> Running(TimeSpan until);
+    public IEnumerable<(TimeSpan time, ILife[,] matrix)> Running(TimeSpan until, bool realtime);
 }
 
 public interface ILife
@@ -168,15 +168,27 @@ public bool Init(bool[,] init_matrix, int[,] init_cell_frame, int[,] init_cell_s
 
 ```csharp
 
-public IEnumerable<(TimeSpan time, ILife[,] matrix)> Running(TimeSpan until);
+public IEnumerable<(TimeSpan time, ILife[,] matrix)> Running(TimeSpan until, bool realtime = true);
 
 ```
 
-要讓世界開始運轉，只要呼叫 ```IWorld.Running()``` 即可。傳進的參數只有一個: ```TimeSpan until```, 代表從世界開始運轉後，要轉多久才會停止 (世界末日)。這邊都採用相對時間，因此我用 ```TimeSpan``` 的型別。
+要讓世界開始運轉，只要呼叫 ```IWorld.Running()``` 即可。傳進的參數有兩個: ```TimeSpan until```, 代表從世界開始運轉後，要轉多久才會停止 (世界末日)。這邊都採用相對時間，因此我用 ```TimeSpan``` 的型別。另一個參數: ```bool realtime = true```, 是指定這個 method 是否需要模擬真正運行的速度 (跟真實世界時間 1:1)。若為 true 則用 1:1 的速度運行，若為 false 則可以不需要 sleep, 用最快速度運行 (不過執行結果必須一樣，只能差在執行速度而已)。
+
+我觀察到有些參賽者，真的靠 Sleep / Delay 等方式，靠真正的時間函數來實作這題，只要結果正確，其實是無所謂的，只是可能就無法啟用加速的模式了。這時你可以無視 ```realtime``` 這個參數無訪。只是這樣就無法用加速模式，少了一個比較 benchmark 的機會。若你不支援加速模式，直接忽略這參數即可。單元測試會用 ```realtime = false``` 模式執行，Console 則會用 ```realtime = true``` 模式執行。如果你想觀察極限速度的話，可以在 Program.cs 找到這行:
+
+```csharp
+
+bool realtime = true;
+bool display = true;
+
+```
+
+將 ```realtime``` / ```display``` 都改為 false, 則會略過繪製地圖, 也會啟動加速模式。這時 console 只會顯示最後的統計，以及計算時間加速的倍速。
+
 
 傳回值特別一點，我直接用 ```IEnumerable<(TimeSpan, ILife[,])>``` 來代表。每當這個世界重新刷新一次，就會傳回一對 ```TimeSpan 及 ILife[,]``` 的資訊，來描述這瞬間世界的狀態。 ```TimeSpan``` 代表這瞬間的時間，是從創世紀以來到這時隔了多久? ```ILife[,]``` 則代表這瞬間這世界每個角落的生命狀態。
 
-你不需要在世界的模擬程式內，做任何的 "等待" (例如 ```Task.Delay()```, 或是 ```Thread.Sleep()``` ), 我在主程式，顯示畫面時統一處理一次就行了。我偷瞄了幾位參賽者寫到一半的 milestone3 的 code，已經偷偷用了 ```Timer```, ```Sleep```, ```Delay``` 之類的 code ... 其實都用了也無訪，多做一次這動作而已，只要想辦法最後用這介面的形式傳回結果給我就好了。
+
 
 ```ILife``` 只有一個 property: ```bool IsAlive { get; }``` , 代表這細胞的狀態，我想應該不用多作說明了。
 
