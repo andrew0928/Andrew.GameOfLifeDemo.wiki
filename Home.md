@@ -2,7 +2,16 @@
 
 這是個練習 OOP 觀念的題目。取材自 computer sciense 的經典練習題: [康威生命遊戲](https://zh.wikipedia.org/wiki/%E5%BA%B7%E5%A8%81%E7%94%9F%E5%91%BD%E6%B8%B8%E6%88%8F)。
 
-計算的規則請參考上面的網頁介紹，本練習分成四個里程碑，分別定義如下:
+計算的規則請參考上面的網頁介紹，本練習分成四個里程碑，每個里程碑我都準備好題目的樣板，請各自到這些 branch 取用:
+
+1. Milestone1 基本練習, branch: [milestone1/main](https://github.com/andrew0928/Andrew.GameOfLifeDemo/tree/milestone1/main)
+1. Milestone2 物件導向, branch: [milestone2/main](https://github.com/andrew0928/Andrew.GameOfLifeDemo/tree/milestone2/main)
+1. Milestone3 加入時間軸的維度, branch: [milestone3/main](https://github.com/andrew0928/Andrew.GameOfLifeDemo/tree/milestone3/main)
+1. Milestone3.5 加入循序的狀態 (細胞的狀態會跟自己先前的狀態有關) branch: [TBD]
+1. Milestone4 大亂鬥, 允許多人不同版本的 ILife 實作, 能放到同一個 GameHost 生活演化, branch: [TBD]
+
+
+已發布的三個 Milestone, 分別定義如下:
 
 
 
@@ -149,6 +158,7 @@ public interface IWorld
 
 public interface ILife
 {
+    public int Generation { get { return 0; } }
     public bool IsAlive { get; }
 }
 
@@ -178,8 +188,8 @@ public IEnumerable<(TimeSpan time, ILife[,] matrix)> Running(TimeSpan until, boo
 
 ```csharp
 
-bool realtime = true;
-bool display = true;
+const bool realtime = true;
+const bool display = true;
 
 ```
 
@@ -190,7 +200,10 @@ bool display = true;
 
 
 
-```ILife``` 只有一個 property: ```bool IsAlive { get; }``` , 代表這細胞的狀態，我想應該不用多作說明了。
+```ILife``` 只有兩個 property: ```bool IsAlive { get; }``` , 代表這細胞的狀態，我想應該不用多作說明了。
+
+另一個是 ```int Generation { get { return 0; } }```, 代表這個細胞已經演化過幾次。由於這是發佈 milestone3 後才追加的，因此選擇性讓大家實作。這是後面 milestone4 必要的 property, 如果你有餘力可以盡早補上。目前的 unit test 不會檢查這個屬性, 介面也用 C# 8 的 interface default method 機制設計了，因此你不補上實作也不會發生編譯錯誤。
+
 
 最後一個必填的 code, 我用來簡化 Factory / DI container 偷懶用的 method... 直接填在 ```Program.CreateWorld()``` 就好了:
 
